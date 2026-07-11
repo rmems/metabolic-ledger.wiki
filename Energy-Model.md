@@ -100,7 +100,7 @@ This models the real-world cost of trading: even without losing trades, friction
 
 ## Design Rationale
 
-- **Why 8% commitment?** Conservative enough to survive losing streaks, aggressive enough to compound wins. The Kelly fraction adapts after 10+ trades (see [[Kelly Criterion]]).
+- **Why 8% commitment?** Conservative enough to survive losing streaks, aggressive enough to compound wins. The Kelly fraction adapts after 10+ trades (see [[Kelly-Criterion]]).
 - **Why 0.1% metabolic cost?** Typical crypto exchange spread + slippage for small orders. Adjustable via the constant for different markets.
 - **Why ATP metaphor?** Provides intuitive mental model: "trading costs energy, wins replenish it." Maps directly to the cellular biology of energy metabolism.
 

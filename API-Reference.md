@@ -157,7 +157,7 @@ pub struct GhostTradeLog {
 }
 ```
 
-See [[JSONL Audit Log]] for the full schema and analysis tips.
+See [[JSONL-Audit-Log]] for the full schema and analysis tips.
 
 ---
 

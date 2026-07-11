@@ -120,7 +120,7 @@ For error monitoring in production, enable the `sentry` feature:
 metabolic-ledger = { git = "...", features = ["sentry"] }
 ```
 
-See [[Sentry Integration]] for full setup instructions.
+See [[Sentry-Integration]] for full setup instructions.
 
 ---
 

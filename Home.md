@@ -43,12 +43,12 @@ println!("BTC units: {:.4}", wallet.balance("BTC"));
 
 ## Wiki Pages
 
-- **[[Getting Started]]** -- Installation, quick start, first trade walkthrough
-- **[[Energy Model]]** -- ATP metaphor, constants, formulas, worked examples
-- **[[Kelly Criterion]]** -- Adaptive position sizing, half-Kelly formula, bounds
-- **[[API Reference]]** -- All public types, functions, and methods
-- **[[JSONL Audit Log]]** -- Log record schema, fields, downstream analysis
-- **[[Sentry Integration]]** -- Optional error monitoring setup
+- **[[Getting-Started]]** -- Installation, quick start, first trade walkthrough
+- **[[Energy-Model]]** -- ATP metaphor, constants, formulas, worked examples
+- **[[Kelly-Criterion]]** -- Adaptive position sizing, half-Kelly formula, bounds
+- **[[API-Reference]]** -- All public types, functions, and methods
+- **[[JSONL-Audit-Log]]** -- Log record schema, fields, downstream analysis
+- **[[Sentry-Integration]]** -- Optional error monitoring setup
 - **[[Architecture]]** -- Module structure, data flow, design decisions
 
 ## License
