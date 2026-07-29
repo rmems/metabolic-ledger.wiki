@@ -2,118 +2,53 @@
 
 ## Overview
 
-Every trade in metabolic-ledger can be logged to a JSONL (JSON Lines) file. Each line is a complete, self-contained JSON record representing one trade action. This format is ideal for:
+Every trade can be appended as one JSON Lines record via optional `log_path` on `execute_buy` / `execute_sell`. Useful for SNN training data, portfolio reconstruction, and debugging.
 
-- **SNN training data** -- feeding trade sequences to spiking neural networks
-- **Post-hoc analysis** -- reconstructing portfolio history
-- **Debugging** -- understanding why specific trades were made
-
-## Enabling Logging
-
-Pass a file path as the `log_path` parameter to `execute_buy` or `execute_sell`:
+## Enabling
 
 ```rust
-// Log to a file
 execute_buy(&mut wallet, "BTC", 65_000.0, 1, "bull signal", Some("trades.jsonl"));
-
-// No logging
-execute_buy(&mut wallet, "BTC", 65_000.0, 1, "bull signal", None);
+execute_buy(&mut wallet, "BTC", 65_000.0, 1, "bull signal", None); // no file log
 ```
 
-The file is created automatically (including parent directories) and appended to on each trade.
+Parent directories are created automatically. Failures are silent (logging never panics the engine); stderr trade lines still print.
 
-## Record Schema
+## Record schema (`GhostTradeLog`)
 
-Each JSONL line is a `GhostTradeLog` with these fields:
+Serde field names match the struct in `src/log.rs`:
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `ts` | `string` | RFC 3339 timestamp (UTC) |
-| `step` | `u64` | Trade sequence number (caller-defined) |
+| **`timestamp`** | `string` | RFC 3339 UTC (`chrono`) |
+| `step` | `u64` | Caller sequence number |
 | `action` | `string` | `"buy"` or `"sell"` |
-| `asset` | `string` | Asset identifier (e.g., "BTC", "ETH") |
-| `price_usd` | `f32` | Execution price in USD |
+| `asset` | `string` | Asset id |
+| `price_usd` | `f32` | Execution price |
 | `quantity` | `f32` | Units traded |
-| `trade_value_usdt` | `f32` | Total trade value (qty * price for sells, spend for buys) |
-| `realized_pnl_usdt` | `f32` | Per-trade realized PnL (negative fee for buys, full PnL for sells) |
-| `balance_atp` | `f32` | ATP balance after this trade |
-| `cumulative_pnl` | `f32` | Running total of realized PnL |
-| `reason` | `string` | Trade rationale (e.g., "bull signal: confidence=0.92") |
+| `trade_value_usdt` | `f32` | Buy: full ATP spend; sell: gross proceeds |
+| `realized_pnl_usdt` | `f32` | Buy: **−fee**; sell: PnL after fee |
+| `balance_atp` | `f32` | ATP after trade |
+| `cumulative_pnl` | `f32` | Running realized PnL |
+| `reason` | `string` | Caller rationale |
 
-## Example Output
+> Note: earlier drafts called the time field `ts`. On the wire it is **`timestamp`**.
 
-```jsonl
-{"timestamp":"2025-01-15T10:30:00Z","step":1,"action":"buy","asset":"BTC","price_usd":65000.0,"quantity":0.000615,"trade_value_usdt":40.0,"realized_pnl_usdt":-0.04,"balance_atp":460.0,"cumulative_pnl":0.0,"reason":"bull signal: confidence=0.92"}
-{"timestamp":"2025-01-15T10:31:00Z","step":2,"action":"buy","asset":"ETH","price_usd":3500.0,"quantity":0.011086,"trade_value_usdt":40.0,"realized_pnl_usdt":-0.04,"balance_atp":420.0,"cumulative_pnl":0.0,"reason":"bull signal: confidence=0.88"}
-{"timestamp":"2025-01-15T11:00:00Z","step":3,"action":"sell","asset":"BTC","price_usd":67000.0,"quantity":0.000049,"trade_value_usdt":3.29,"realized_pnl_usdt":0.095,"balance_atp":423.29,"cumulative_pnl":0.095,"reason":"take profit"}
+## Example line
+
+```json
+{"timestamp":"2025-01-15T10:30:00+00:00","step":1,"action":"buy","asset":"BTC","price_usd":65000.0,"quantity":0.000615,"trade_value_usdt":40.0,"realized_pnl_usdt":-0.04,"balance_atp":460.0,"cumulative_pnl":0.0,"reason":"bull signal"}
 ```
 
-## Downstream Analysis
+## Downstream
 
-### Computing Totals from JSONL
+- Sum sell `realized_pnl_usdt` ≈ `PortfolioSummary.total_realized_pnl`
+- Win rate from sells with positive `realized_pnl_usdt`
+- Feed feature rows into SNN / DendriteTrader training pipelines
 
-You can reconstruct portfolio metrics from the JSONL stream:
-
-```python
-import json
-
-trades = [json.loads(line) for line in open("trades.jsonl")]
-
-# Total realized PnL (from sells only)
-total_pnl = sum(t["realized_pnl_usdt"] for t in trades if t["action"] == "sell")
-
-# Win rate
-sells = [t for t in trades if t["action"] == "sell"]
-wins = sum(1 for t in sells if t["realized_pnl_usdt"] > 0)
-win_rate = wins / len(sells) if sells else 0.0
-
-# Per-asset PnL
-from collections import defaultdict
-pnl_by_asset = defaultdict(float)
-for t in sells:
-    pnl_by_asset[t["asset"]] += t["realized_pnl_usdt"]
-```
-
-### Feeding to SNN Training
-
-The JSONL format is designed for direct ingestion by spiking neural network training pipelines:
-
-```python
-# Each trade becomes a feature vector
-features = []
-for t in trades:
-    features.append([
-        1.0 if t["action"] == "buy" else 0.0,
-        t["price_usd"],
-        t["quantity"],
-        t["trade_value_usdt"],
-        t["realized_pnl_usdt"],
-        t["balance_atp"],
-    ])
-```
-
-### Round-Trip Consistency
-
-The `PortfolioSummary.total_realized_pnl` should equal the sum of `realized_pnl_usdt` on all sell rows in the JSONL log. This invariant can be used for validation:
-
-```rust
-let summary = wallet.summary();
-let log_total: f32 = trades.iter()
-    .filter(|t| t.action == "sell")
-    .map(|t| t.realized_pnl_usdt)
-    .sum();
-assert!((summary.total_realized_pnl - log_total).abs() < 0.001);
-```
-
-## Error Handling
-
-The JSONL writer is intentionally silent on errors:
-- If the JSON serialization fails, the record is silently dropped
-- If the file can't be opened, the record is silently dropped
-- Parent directories are created automatically via `create_dir_all`
-
-This ensures that logging failures never crash the trading engine.
+Public helper: `append_ghost_log` (crate-internal use from engine; record type is public).
 
 ---
 
-*Wiki generated by MimoCode agent: MiMo-V2.5-Pro*
+*Last updated: July 29, 2026*
+*Updated by: Grok Build: Grok 4.5*
+*Package tip reference: `91822f8` (main)*

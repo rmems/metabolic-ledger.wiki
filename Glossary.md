@@ -1,0 +1,17 @@
+# Glossary
+
+| Term | Definition |
+|------|------------|
+| **Ghost trading** | Simulated portfolio, no real funds or venues |
+| **ATP** | Quote-unit energy balance (`balance_atp`) |
+| **Metabolic cost** | Friction rate on trade notional |
+| **Kelly fraction** | Position-size fraction (`kelly_fraction()`) |
+| **Decisive trade** | Closed sell with non-zero PnL (for Kelly) |
+| **PortfolioSummary** | Canonical realized-PnL snapshot |
+| **GhostTradeLog** | One JSONL trade record |
+
+---
+
+*Last updated: July 29, 2026*
+*Updated by: Grok Build: Grok 4.5*
+*Package tip reference: `91822f8` (main)*

@@ -1,114 +1,52 @@
 # Energy Model
 
-## Overview
+## Constants (`engine.rs`)
 
-The energy model is the core constraint system of metabolic-ledger. It uses biological metaphors from cellular biology to govern how much "energy" (capital) can be committed to each trade.
+| Constant | Value | Meaning |
+|----------|-------|---------|
+| `CELLULAR_ATP` | `500.0` | Initial quote-unit energy |
+| `ENERGY_COMMITMENT` | `0.08` | Default Kelly / commitment fraction |
+| `METABOLIC_COST` | `0.001` | 0.1% friction |
 
-Inspired by ATP (adenosine triphosphate) as the cellular energy currency (Alberts et al. 2002), the model ensures that:
-- No single trade can consume all available capital
-- Each trade has a measurable cost (friction)
-- The system naturally depletes over time if unprofitable
+## Buy (matches `execute_buy`)
 
-## Constants
-
-| Constant | Value | Description |
-|----------|-------|-------------|
-| `CELLULAR_ATP` | `500.0` | Initial energy budget (quote units) |
-| `ENERGY_COMMITMENT` | `0.08` (8%) | Fraction of available ATP committed per trade signal |
-| `METABOLIC_COST` | `0.001` (0.1%) | Friction per action (models spread + slippage) |
-
-## How a Buy Works
-
-When `execute_buy()` is called, the energy model computes the trade:
-
-```
-available_energy = wallet.balance_atp
-committed        = available_energy x kelly_fraction()
-units            = (committed - fee) / price
-fee              = committed x METABOLIC_COST
-wallet.balance_atp -= committed
+```text
+spend_usdt = balance_atp × kelly_fraction()     // full commitment
+if spend_usdt < 0.01 → no-op
+fee        = spend_usdt × METABOLIC_COST
+net_spend  = spend_usdt − fee                   // capital into cost basis
+qty        = net_spend / max(price, 1e-9)
+apply_buy(asset, qty, net_spend)
+balance_atp −= spend_usdt                       // fee leaves the wallet as part of spend
+trade_count += 1
+log: realized_pnl_usdt = −fee
 ```
 
-### Worked Example
+## Sell (matches `execute_sell`)
 
-```
-Starting ATP:     500.00
-Kelly fraction:   0.08 (default ENERGY_COMMITMENT)
-Asset price:      65,000.0
-
-Committed:    500.00 x 0.08           = 40.00
-Fee:          40.00 x 0.001           = 0.04
-Net spend:    40.00 - 0.04            = 39.96
-Units:        39.96 / 65,000.0        = 0.000615
-Remaining ATP: 500.00 - 40.00         = 460.00
-```
-
-## How a Sell Works
-
-When `execute_sell()` is called:
-
-```
-qty_to_sell   = wallet.balance(asset) x kelly_fraction()
-proceeds      = qty_to_sell x price
-fee           = proceeds x METABOLIC_COST
-net_proceeds  = proceeds - fee
-pnl           = (price - entry_price) x qty_to_sell - fee
-wallet.balance_atp += net_proceeds
+```text
+qty = balance(asset) × kelly_fraction()
+if qty < 1e-9 → no-op
+proceeds     = qty × price
+fee          = proceeds × METABOLIC_COST
+net_proceeds = proceeds − fee
+pnl          = (price − entry_price) × qty − fee
+apply_sell; balance_atp += net_proceeds
+cumulative_pnl += pnl; per-asset realized_pnls
+record_pnl_and_update_kelly(pnl)
 ```
 
-### Worked Example (Profitable Sell)
+## Metaphor
 
-```
-BTC balance:    0.000615
-Entry price:    65,000.0
-Current price:  67,000.0
-Kelly fraction: 0.08
+ATP as cellular energy (Alberts et al. 2002). Commitment fraction prevents all-in trades; metabolic cost models spread/slippage.
 
-Qty to sell:   0.000615 x 0.08        = 0.0000492
-Proceeds:      0.0000492 x 67,000.0   = 3.2964
-Fee:           3.2964 x 0.001         = 0.0033
-Net proceeds:  3.2964 - 0.0033        = 3.2931
-PnL:           (67,000 - 65,000) x 0.0000492 - 0.0033 = 0.0951
-```
+## Related
 
-### Worked Example (Losing Sell)
-
-```
-BTC balance:    0.000615
-Entry price:    65,000.0
-Current price:  63,000.0
-
-PnL:           (63,000 - 65,000) x 0.0000492 - 0.0033 = -0.1017
-```
-
-## Energy Depletion
-
-The wallet naturally depletes over many trades due to the metabolic cost. After N trades with no profit:
-
-```
-remaining_atp = initial_atp x (1 - METABOLIC_COST x ENERGY_COMMITMENT)^N
-```
-
-For the default constants:
-```
-per-trade drain = 500 x 0.08 x 0.001 = 0.04 ATP
-```
-
-After 1000 unprofitable trades: ~460.5 ATP remaining (7.9% depletion).
-
-This models the real-world cost of trading: even without losing trades, friction erodes capital.
-
-## Design Rationale
-
-- **Why 8% commitment?** Conservative enough to survive losing streaks, aggressive enough to compound wins. The Kelly fraction adapts after 10+ trades (see [[Kelly-Criterion]]).
-- **Why 0.1% metabolic cost?** Typical crypto exchange spread + slippage for small orders. Adjustable via the constant for different markets.
-- **Why ATP metaphor?** Provides intuitive mental model: "trading costs energy, wins replenish it." Maps directly to the cellular biology of energy metabolism.
-
-## References
-
-- Alberts, B. et al. (2002). *Molecular Biology of the Cell* (4th ed.). ATP as cellular energy currency.
-- Kelly, J.L. (1956). A New Interpretation of Information Rate. *Bell System Technical Journal*, 35(4), 917-926.
+- [Kelly Criterion](Kelly-Criterion)
+- [API Reference](API-Reference)
 
 ---
 
-*Wiki generated by MimoCode agent: MiMo-V2.5-Pro*
+*Last updated: July 29, 2026*
+*Updated by: Grok Build: Grok 4.5*
+*Package tip reference: `91822f8` (main)*

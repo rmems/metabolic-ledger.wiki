@@ -1,4 +1,4 @@
-**[Home](Home)**
+**[Home](Home)** · **[Overview](Overview)**
 
 ---
 
@@ -15,10 +15,13 @@
 
 **Integration**
 - [Sentry Integration](Sentry-Integration)
+- [Ecosystem](Ecosystem)
 
-**Design**
+**Design & Ops**
 - [Architecture](Architecture)
+- [CI and Quality](CI-and-Quality)
+- [Glossary](Glossary)
 
 ---
 
-*Wiki by MimoCode agent: MiMo-V2.5-Pro*
+*Updated by: Grok Build: Grok 4.5*
