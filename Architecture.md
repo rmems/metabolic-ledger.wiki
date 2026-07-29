@@ -1,5 +1,9 @@
 # Architecture
 
+![Wiki hero](assets/hero-16x9.jpg)
+
+*Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
+
 ## Module Structure
 
 metabolic-ledger is a focused Rust library with 3 public modules and ~925 lines of source code:

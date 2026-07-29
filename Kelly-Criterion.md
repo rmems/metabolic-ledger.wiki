@@ -1,5 +1,9 @@
 # Kelly Criterion
 
+![Wiki hero](assets/hero-16x9.jpg)
+
+*Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
+
 ## Overview
 
 The Kelly criterion is a formula for optimal bet sizing that maximizes long-term geometric growth rate. metabolic-ledger uses **half-Kelly** sizing -- a conservative variant that reduces variance at the cost of slightly lower expected growth.

@@ -1,5 +1,9 @@
 # JSONL Audit Log
 
+![Wiki hero](assets/hero-16x9.jpg)
+
+*Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
+
 ## Overview
 
 Every trade can be appended as one JSON Lines record via optional `log_path` on `execute_buy` / `execute_sell`. Useful for SNN training data, portfolio reconstruction, and debugging.
