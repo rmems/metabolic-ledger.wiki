@@ -20,7 +20,17 @@ Same cargo checks on Linux / Windows / macOS (`azure-pipelines.yml`) for DevOps 
 ## Docker
 
 - `Dockerfile`: rust:1.88-bookworm, optional `FEATURES=sentry`
-- `docker.yml`: buildx → **ghcr.io/limen-neural/metabolic-ledger** (push on main)
+- `docker.yml`: buildx → **ghcr.io/limen-neural/metabolic-ledger** (push on main).
+  GHCR-only: the Docker Hub login was removed from the workflow (the image
+  namespace in the workflow metadata is still `ghcr.io/limen-neural/...`;
+  no `docker.io` images are configured).
+
+## Static analysis
+
+Qodana CI checks were added (#21) and then removed (#23, 2026-09-12) after
+the JetBrains Qodana Cloud membership expired. There is currently no
+DeepSource configuration (`.deepsource.toml`) or Qodana workflow in this repo;
+CI is GitHub Actions + Azure Pipelines only.
 
 ## Local
 
@@ -34,6 +44,6 @@ Property tests (proptest) live in `wallet.rs` for Kelly / summary invariants.
 
 ---
 
-*Last updated: July 29, 2026*
-*Updated by: Grok Build: Grok 4.5*
-*Package tip reference: `91822f8` (main)*
+*Last updated: September 16, 2026*
+*Updated by: KAI*
+*Package tip reference: `62d78a2` (main, through PR #23)*

@@ -6,7 +6,7 @@
 
 | Layer | Role | Entity |
 |-------|------|--------|
-| Strategy / control | Signal gate, Kelly proposals, ZMQ | [DendriteTrader.jl](https://github.com/Limen-Neural/DendriteTrader.jl) |
+| Strategy / control | Signal gate, Kelly proposals, ZMQ | [DendriteTrader.jl](https://github.com/rmems/DendriteTrader.jl) |
 | **Accounting** | Ghost wallet, ATP, realized PnL, JSONL | **metabolic-ledger** |
 | Execution muscle | HFT / venue IPC | corpus-ipc |
 | Critic / modulators | Reward shaping | limbic-critic |
@@ -21,6 +21,6 @@ DendriteTrader wiki boundary: paper decisions and sizing **proposals** live in J
 
 ---
 
-*Last updated: July 29, 2026*
-*Updated by: Grok Build: Grok 4.5*
-*Package tip reference: `91822f8` (main)*
+*Last updated: September 16, 2026*
+*Updated by: KAI*
+*Package tip reference: `62d78a2` (main, through PR #23)*

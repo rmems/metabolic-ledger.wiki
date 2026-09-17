@@ -10,20 +10,21 @@ Add metabolic-ledger as a git dependency in your `Cargo.toml`:
 
 ```toml
 [dependencies]
-metabolic-ledger = { git = "https://github.com/Limen-Neural/metabolic-ledger" }
+metabolic-ledger = { git = "https://github.com/rmems/metabolic-ledger" }
 ```
 
 ### Pin for Reproducibility
 
-Always pin to a specific tag or commit for reproducible builds:
+Always pin to an exact commit for reproducible builds. The repo has **no
+tags and no GitHub releases** as of September 2026, so commit-pinning is the
+only stable option:
 
 ```toml
-# Pin to a release tag (recommended)
-metabolic-ledger = { git = "https://github.com/Limen-Neural/metabolic-ledger", tag = "v0.1.0" }
-
-# Or pin to an exact commit
-metabolic-ledger = { git = "https://github.com/Limen-Neural/metabolic-ledger", rev = "<commit-sha>" }
+# Pin to an exact commit (recommended; no release tags exist yet)
+metabolic-ledger = { git = "https://github.com/rmems/metabolic-ledger", rev = "62d78a2" }
 ```
+
+Do not use `tag = "v0.1.0"` — no such tag exists on the repo.
 
 ## Quick Start
 
@@ -121,13 +122,13 @@ For error monitoring in production, enable the `sentry` feature:
 
 ```toml
 [dependencies]
-metabolic-ledger = { git = "...", features = ["sentry"] }
+metabolic-ledger = { git = "https://github.com/rmems/metabolic-ledger", features = ["sentry"] }
 ```
 
 See [[Sentry-Integration]] for full setup instructions.
 
 ---
 
-*Last updated: July 29, 2026*
-*Updated by: Grok Build: Grok 4.5*
-*Package tip reference: `91822f8` (main)*
+*Last updated: September 16, 2026*
+*Updated by: KAI*
+*Package tip reference: `62d78a2` (main, through PR #23)*

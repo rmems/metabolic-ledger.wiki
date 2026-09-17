@@ -24,6 +24,7 @@ Simulates a multi-asset portfolio **without real funds**. Biological energy (ATP
 
 | Page | Description |
 |------|-------------|
+| [Overview](Overview) | Wiki map |
 | [Getting Started](Getting-Started) | Install and first trades |
 | [Energy Model](Energy-Model) | ATP formulas and buy/sell math |
 | [Kelly Criterion](Kelly-Criterion) | Half-Kelly and always-valid bounds |
@@ -58,6 +59,6 @@ Dual-licensed under MIT or Apache-2.0 at your option.
 
 ---
 
-*Last updated: July 29, 2026*
-*Updated by: Grok Build: Grok 4.5*
-*Package tip reference: `91822f8` (main, through PR #20)*
+*Last updated: September 16, 2026*
+*Updated by: KAI*
+*Package tip reference: `62d78a2` (main, through PR #23)*

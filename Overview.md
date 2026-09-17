@@ -4,10 +4,10 @@
 
 *Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
 
-Wiki map for **Limen-Neural/metabolic-ledger**, refreshed against package `main` @ `91822f8`.
+Wiki map for **rmems/metabolic-ledger**, refreshed against package `main` @ `62d78a2`.
 
-Devin org wiki (if available):  
-https://app.devin.ai/org/your-organization-d33af45a/wiki/Limen-Neural/metabolic-ledger?branch=main
+Devin org wiki (if available):
+https://app.devin.ai/org/your-organization-d33af45a/wiki/rmems/metabolic-ledger?branch=main
 
 ## Pages
 
@@ -27,6 +27,6 @@ https://app.devin.ai/org/your-organization-d33af45a/wiki/Limen-Neural/metabolic-
 
 ---
 
-*Last updated: July 29, 2026*
-*Updated by: Grok Build: Grok 4.5*
-*Package tip reference: `91822f8` (main)*
+*Last updated: September 16, 2026*
+*Updated by: KAI*
+*Package tip reference: `62d78a2` (main, through PR #23)*
