@@ -1,3 +1,5 @@
+![Banner](images/banner.jpg)
+
 # metabolic-ledger
 
 [![DeepWiki](https://deepwiki.com/badge.svg)](https://app.devin.ai/org/your-organization-d33af45a/wiki/rmems/metabolic-ledger?branch=main)
@@ -8,11 +10,20 @@
 
 **Bio-inspired ghost trading engine with ATP cellular energy metaphors.**
 
-**Version:** 0.1.0 | **Edition:** 2024 | **License:** MIT OR Apache-2.0
+**Version:** 0.1.0 (git dependency only; no tags, releases, or crates.io publish) | **Edition:** 2024 | **MSRV:** none declared (CI uses stable) | **License:** MIT OR Apache-2.0 | **Repo:** [rmems/metabolic-ledger](https://github.com/rmems/metabolic-ledger) (moved from Limen-Neural, #24)
 
 Simulates a multi-asset portfolio **without real funds**. Biological energy (ATP) constrains position sizing; a metabolic cost models spread/slippage. Trades log to JSONL for SNN training and analysis. Consumed by control-plane stacks (e.g. DendriteTrader.jl) as the **persistent accounting / paper ledger** layer.
 
-## Key Concepts
+## Two layers (since #28, RM-1863)
+
+| Layer | API | Numbers | Role |
+|-------|-----|---------|------|
+| **Economic accounting** | `PaperLedger::apply_fill(AcceptedFill)` | integer ticks / lots / subunits | Apply an already-decided simulated fill exactly once on a single-instrument long/flat book. Fees once, typed errors, idempotent `fill_id`, audit rows, golden-fixture parity |
+| **ATP / Kelly policy** | `execute_buy` / `execute_sell`, `GhostWallet`, `AtpPolicy` | `f32` | Experimental energy sizing and ghost trades. **Realized PnL on `PaperLedger` never reads it** |
+
+See [Paper Accounting](Paper-Accounting) and [Parity Harness](Parity-Harness).
+
+## Key Concepts (ATP / Kelly policy layer)
 
 | Concept | Description |
 |---------|-------------|
@@ -27,6 +38,8 @@ Simulates a multi-asset portfolio **without real funds**. Biological energy (ATP
 | Page | Description |
 |------|-------------|
 | [Overview](Overview) | Wiki map |
+| [Paper Accounting](Paper-Accounting) | `PaperLedger` exact-fill integer accounting (RM-1863) |
+| [Parity Harness](Parity-Harness) | `metabolic-ledger.parity.v1` fixtures + replay |
 | [Getting Started](Getting-Started) | Install and first trades |
 | [Energy Model](Energy-Model) | ATP formulas and buy/sell math |
 | [Kelly Criterion](Kelly-Criterion) | Half-Kelly and always-valid bounds |
@@ -34,11 +47,25 @@ Simulates a multi-asset portfolio **without real funds**. Biological energy (ATP
 | [JSONL Audit Log](JSONL-Audit-Log) | Schema and analysis |
 | [Sentry Integration](Sentry-Integration) | Optional feature |
 | [Architecture](Architecture) | Modules and design |
-| [CI and Quality](CI-and-Quality) | GHA, Azure, Docker |
+| [CI and Quality](CI-and-Quality) | GHA, Azure, Docker (GHCR `rmems`) |
 | [Ecosystem](Ecosystem) | DendriteTrader and siblings |
 | [Glossary](Glossary) | Terms |
 
-## Quick Example
+## Quick Example: paper accounting
+
+```rust
+use metabolic_ledger::{AcceptedFill, PaperLedger, Scale, Side};
+
+let mut book = PaperLedger::new("ASSET_A", Scale::CENTS_WHOLE_LOTS, 100_000).unwrap();
+book.apply_fill(AcceptedFill {
+    fill_id: "f1".into(), event_time_ns: 1, instrument: "ASSET_A".into(),
+    side: Side::Buy, price_ticks: 1000, qty_lots: 10, fee_subunits: 5,
+}).unwrap();
+assert_eq!(book.cash_subunits(), 89_995);
+assert_eq!(book.total_cost_subunits(), 10_005);
+```
+
+## Quick Example: ghost trade (legacy policy path)
 
 ```rust
 use metabolic_ledger::{GhostWallet, execute_buy, execute_sell};
@@ -61,6 +88,6 @@ Dual-licensed under MIT or Apache-2.0 at your option.
 
 ---
 
-*Last updated: September 16, 2026*
-*Updated by: KAI*
-*Package tip reference: `62d78a2` (main, through PR #23)*
+*Last updated: October 15, 2026*
+*Updated by: Wiki Keeper (Grok Bot), refresh for PaperLedger / parity harness (#28) and the rmems transfer (#24); earlier refresh by KAI*
+*Package tip reference: `37f626f` (main, through PR #28)*

@@ -16,17 +16,25 @@ metabolic-ledger = { git = "https://github.com/rmems/metabolic-ledger" }
 ### Pin for Reproducibility
 
 Always pin to an exact commit for reproducible builds. The repo has **no
-tags and no GitHub releases** as of September 2026, so commit-pinning is the
-only stable option:
+tags and no GitHub releases** (re-checked 2026-10-15 with `git ls-remote --tags`), so commit-pinning is the
+only stable option. Note that the README still shows a `tag = "v0.1.0"` example that does not resolve:
 
 ```toml
 # Pin to an exact commit (recommended; no release tags exist yet)
-metabolic-ledger = { git = "https://github.com/rmems/metabolic-ledger", rev = "62d78a2" }
+metabolic-ledger = { git = "https://github.com/rmems/metabolic-ledger", rev = "37f626f" }
 ```
 
 Do not use `tag = "v0.1.0"` — no such tag exists on the repo.
 
-## Quick Start
+## Paper accounting (exact fills)
+
+For integer, exact-fill accounting use `PaperLedger`, not `execute_buy` / `execute_sell`. A minimal example is on [Home](Home). The full rules are on [Paper Accounting](Paper-Accounting). Run the golden-fixture parity tests with:
+
+```bash
+cargo test --test parity_harness
+```
+
+## Quick Start (legacy ATP / Kelly ghost trades)
 
 ### 1. Create a Wallet
 
@@ -129,6 +137,6 @@ See [[Sentry-Integration]] for full setup instructions.
 
 ---
 
-*Last updated: September 16, 2026*
-*Updated by: KAI*
-*Package tip reference: `62d78a2` (main, through PR #23)*
+*Last updated: October 15, 2026*
+*Updated by: Wiki Keeper (Grok Bot), refresh for PaperLedger / parity harness (#28) and the rmems transfer (#24); earlier refresh by KAI*
+*Package tip reference: `37f626f` (main, through PR #28)*

@@ -124,6 +124,6 @@ Only decisive trades (PnL > 0 or PnL < 0) count toward the win rate. This preven
 
 ---
 
-*Last updated: September 16, 2026*
-*Updated by: KAI*
-*Package tip reference: `62d78a2` (main, through PR #23)*
+*Last updated: October 15, 2026*
+*Updated by: Wiki Keeper (Grok Bot), refresh for PaperLedger / parity harness (#28) and the rmems transfer (#24); earlier refresh by KAI*
+*Package tip reference: `37f626f` (main, through PR #28)*

@@ -6,6 +6,8 @@
 
 ## Overview
 
+> This is the legacy **policy-layer** log (`GhostTradeLog`, `f32`, wall-clock RFC 3339 timestamps). The exact-fill `PaperLedger` keeps its own in-memory `AuditRecord` rows with caller-supplied `event_time_ns` instead. See [Paper Accounting](Paper-Accounting#audit-and-snapshots).
+
 Every trade can be appended as one JSON Lines record via optional `log_path` on `execute_buy` / `execute_sell`. Useful for SNN training data, portfolio reconstruction, and debugging.
 
 ## Enabling
@@ -53,6 +55,6 @@ Public helper: `append_ghost_log` (crate-internal use from engine; record type i
 
 ---
 
-*Last updated: September 16, 2026*
-*Updated by: KAI*
-*Package tip reference: `62d78a2` (main, through PR #23)*
+*Last updated: October 15, 2026*
+*Updated by: Wiki Keeper (Grok Bot), refresh for PaperLedger / parity harness (#28) and the rmems transfer (#24); earlier refresh by KAI*
+*Package tip reference: `37f626f` (main, through PR #28)*

@@ -6,62 +6,74 @@
 
 ## Module Structure
 
-metabolic-ledger is a focused Rust library with 3 public modules and ~925 lines of source code:
+Since PR #28 (RM-1863) metabolic-ledger is a Rust library with **11 public modules** and about 2,200 lines of source, split into two layers ([src/lib.rs](https://github.com/rmems/metabolic-ledger/blob/37f626f/src/lib.rs)):
 
 ```
 src/
-  lib.rs        -- Crate root: module declarations, re-exports, doc comments
-  engine.rs     -- Trade execution engine (buy/sell logic + constants)
-  wallet.rs     -- Virtual wallet (ATP, positions, Kelly sizing, accounting)
-  log.rs        -- Trade log record + JSONL append helper
+  lib.rs     -- crate root: module declarations, re-exports, docs
+  # Economic accounting layer (integer, exact-fill, no ATP)
+  paper.rs   -- PaperLedger, AcceptedFill, NonFillEvent/NonFillKind, ApplyOutcome, LedgerSnapshot
+  units.rs   -- Scale (price_scale / qty_scale), checked i64 notional and add/sub
+  types.rs   -- Side (Buy / Sell)
+  error.rs   -- LedgerError (typed, stable type_name())
+  audit.rs   -- AuditRecord / AuditKind (injected event time)
+  parity.rs  -- metabolic-ledger.parity.v1 fixture schema + load_fixture / run_fixture
+  # ATP / Kelly policy layer (f32, experimental)
+  policy.rs  -- AtpPolicy (energy_commitment, metabolic_cost; LEGACY default)
+  engine.rs  -- execute_buy / execute_sell + CELLULAR_ATP, ENERGY_COMMITMENT, METABOLIC_COST
+  wallet.rs  -- GhostWallet, MarketPrices, PortfolioSummary (adaptive Kelly, realized PnL)
+  log.rs     -- GhostTradeLog + JSONL append helper
 ```
 
-### Module Dependencies
+**Realized PnL on `PaperLedger` never reads ATP or Kelly state.** The two layers share no state. `policy.rs` only borrows the engine constants. See [Paper Accounting](Paper-Accounting).
 
-```
-lib.rs
-  |
-  +-- engine.rs  (uses wallet.rs, log.rs)
-  +-- wallet.rs  (standalone)
-  +-- log.rs     (standalone)
+### Module Dependencies (from `use crate::` lines)
+
+```mermaid
+graph TD
+    subgraph "Economic accounting"
+        parity["parity.rs"] --> paper["paper.rs"]
+        parity --> audit["audit.rs"]
+        parity --> error["error.rs"]
+        parity --> types["types.rs"]
+        parity --> units["units.rs"]
+        paper --> audit
+        paper --> error
+        paper --> types
+        paper --> units
+        units --> error
+        audit --> types
+    end
+    subgraph "ATP / Kelly policy"
+        engine["engine.rs"] --> wallet["wallet.rs"]
+        engine --> log["log.rs"]
+        wallet -->|"CELLULAR_ATP, ENERGY_COMMITMENT"| engine
+        policy["policy.rs"] -->|"ENERGY_COMMITMENT, METABOLIC_COST"| engine
+    end
 ```
 
-- `engine.rs` depends on both `wallet` and `log`
-- `wallet.rs` and `log.rs` are independent of each other
+`wallet.rs` imports the engine constants and `engine.rs` imports `GhostWallet`, so those two refer to each other. Nothing in the accounting subgraph imports the policy subgraph.
 
 ## Data Flow
 
-```
-                    +-----------------+
-                    |  SNN / Caller   |
-                    +--------+--------+
-                             |
-                    execute_buy() / execute_sell()
-                             |
-                             v
-                    +--------+--------+
-                    |    engine.rs    |
-                    | (trade logic)   |
-                    +--+----------+---+
-                       |          |
-                       v          v
-              +--------+--+  +---+--------+
-              | wallet.rs |  |   log.rs   |
-              | (state)   |  | (JSONL)    |
-              +-----------+  +------------+
-                       |
-                       v
-              +--------+--------+
-              |  GhostWallet    |
-              |  - balance_atp  |
-              |  - balances     |
-              |  - entry_prices |
-              |  - kelly state  |
-              |  - pnl tracking |
-              +-----------------+
+```mermaid
+flowchart TD
+    Caller["SNN / DendriteTrader.jl / caller"]
+    Caller -->|"sizing proposal (optional)"| Policy["AtpPolicy::propose_buy_spend / propose_sell_qty"]
+    Caller -->|"legacy ghost trade"| Exec["engine::execute_buy / execute_sell"]
+    Exec --> Wallet["GhostWallet (f32 ATP, positions, Kelly, realized PnL)"]
+    Exec --> GLog["GhostTradeLog → JSONL (optional)"]
+    Caller -->|"accepted fill (already decided)"| Paper["PaperLedger::apply_fill (i64)"]
+    Caller -->|"reject / cancel / non_fill"| NonFill["PaperLedger::record_non_fill"]
+    Paper --> Audit["AuditRecord rows"]
+    NonFill --> Audit
+    Paper --> Snap["LedgerSnapshot / snapshot_json(mark)"]
+    Fixtures["fixtures/v1/*.json"] --> Parity["parity::run_fixture"] --> Paper
 ```
 
-### Trade Lifecycle
+The caller decides each fill (for example from an `AtpPolicy` proposal) and passes it to `PaperLedger` as an `AcceptedFill`. The ledger never sizes anything itself.
+
+### Legacy ghost-trade lifecycle (`execute_buy` / `execute_sell`)
 
 1. **Caller** invokes `execute_buy()` or `execute_sell()` with asset, price, step, reason
 2. **Engine** reads Kelly fraction from wallet, computes spend/proceeds with metabolic cost
@@ -82,13 +94,13 @@ Assets are stored in `HashMap<String, f32>` rather than fixed structs. This allo
 
 ### Weighted-Average Cost Basis
 
-When buying the same asset multiple times, the entry price is the weighted average:
+**Legacy `GhostWallet` (f32):** when buying the same asset multiple times, the entry price is the weighted average:
 
 ```
 new_entry = (old_entry * old_qty + net_spend) / new_qty
 ```
 
-This is the standard accounting method for computing realized PnL.
+`PaperLedger` stores an integer `total_cost_subunits` instead, and derives `weighted_cost_basis_ticks = floor((total_cost * qty_scale) / inventory)` (see [Paper Accounting](Paper-Accounting)).
 
 ### Always-Valid Kelly Fraction
 
@@ -123,12 +135,13 @@ Extracted from Eagle-Lander, the author's own private neuromorphic GPU superviso
 
 ## CI/CD
 
-- **GitHub Actions**: `fmt --check`, `clippy`, `build --all-features`, `test --all-features` on Ubuntu, Windows, macOS
+- **GitHub Actions**: `fmt --check`, `clippy`, `build --all-features`, `test --all-features` on Ubuntu, Windows, macOS (stable toolchain). `cargo test` includes `tests/parity_harness.rs`
 - **Azure Pipelines**: Same 3-OS matrix on DevOps
-- **Docker**: Build verification image (Rust 1.88, Debian Bookworm)
+- **Docker**: Build verification image (`rust:1.88-bookworm`), published to `ghcr.io/rmems/metabolic-ledger` on `main`
+- No `rust-version` (MSRV) is declared in `Cargo.toml`
 
 ---
 
-*Last updated: September 16, 2026*
-*Updated by: KAI*
-*Package tip reference: `62d78a2` (main, through PR #23)*
+*Last updated: October 15, 2026*
+*Updated by: Wiki Keeper (Grok Bot), refresh for PaperLedger / parity harness (#28) and the rmems transfer (#24); earlier refresh by KAI*
+*Package tip reference: `37f626f` (main, through PR #28)*

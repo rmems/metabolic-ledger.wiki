@@ -4,6 +4,8 @@
 
 *Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
 
+> **Policy layer only.** These formulas drive the legacy `execute_buy` / `execute_sell` ghost trades and `AtpPolicy` proposals. Exact economic accounting is `PaperLedger` ([Paper Accounting](Paper-Accounting)), which never reads ATP. `METABOLIC_COST` is ATP friction, not an exchange fee.
+
 ## Constants (`engine.rs`)
 
 | Constant | Value | Meaning |
@@ -51,6 +53,6 @@ ATP as cellular energy (Alberts et al. 2002). Commitment fraction prevents all-i
 
 ---
 
-*Last updated: September 16, 2026*
-*Updated by: KAI*
-*Package tip reference: `62d78a2` (main, through PR #23)*
+*Last updated: October 15, 2026*
+*Updated by: Wiki Keeper (Grok Bot), refresh for PaperLedger / parity harness (#28) and the rmems transfer (#24); earlier refresh by KAI*
+*Package tip reference: `37f626f` (main, through PR #28)*

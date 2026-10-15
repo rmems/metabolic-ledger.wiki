@@ -9,7 +9,11 @@
 **Getting Started**
 - [Installation & Quick Start](Getting-Started)
 
-**Core Concepts**
+**Paper Accounting (RM-1863)**
+- [Paper Accounting](Paper-Accounting)
+- [Parity Harness](Parity-Harness)
+
+**Core Concepts (ATP / Kelly policy)**
 - [Energy Model](Energy-Model)
 - [Kelly Criterion](Kelly-Criterion)
 
@@ -28,4 +32,4 @@
 
 ---
 
-*Updated by: Grok Build: Grok 4.5*
+*Updated by: Wiki Keeper (Grok Bot), 2026-10-15; earlier: Grok Build: Grok 4.5*
