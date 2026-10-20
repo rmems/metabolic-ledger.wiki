@@ -14,7 +14,9 @@ Since PR [#28](https://github.com/rmems/metabolic-ledger/pull/28) (`37f626f`), t
 - **One instrument** per `PaperLedger`. A different symbol is `instrument_mismatch`.
 - **Long or flat only** (`inventory_lots >= 0`). Buys open or add. Sells reduce or close.
 - A sell larger than inventory (including a sell from flat) is `unsupported_short`. Nothing is clamped.
-- No shorts, multi-instrument books, or derivatives. Paper only: no venue, credentials, or network I/O.
+- No shorts and no multi-instrument books: a short or oversell is `unsupported_short`, and any other symbol is `instrument_mismatch` (there is no separate multi-instrument error).
+- No derivatives, because they can't be expressed: `AcceptedFill` has no contract, leverage, margin, expiry, or funding field, so every fill is a spot fill of the configured instrument.
+- Paper only: no venue, credentials, or network I/O.
 - A failed call leaves cash, inventory, cost, realized PnL, and earlier audit rows unchanged. `apply_fill` validates and plans the whole fill before it commits anything ([src/paper.rs](https://github.com/rmems/metabolic-ledger/blob/37f626f/src/paper.rs#L274-L292)).
 
 ## Units (`Scale`, `src/units.rs`)
@@ -36,7 +38,7 @@ Integer only. There is no `f32` / `f64` on this path.
 - Buy: `total_cost += notional + fee` (buy fees are part of the basis).
 - Partial sell: `allocated = trunc(total_cost * sell_qty / inventory)`, `realized = (notional - fee) - allocated`.
 - Full close: allocated is all remaining `total_cost`, so a flat book has no leftover dust.
-- `weighted_cost_basis_ticks()` = `floor((total_cost * qty_scale) / inventory)` (Euclidean floor, ticks per asset unit), or 0 when flat ([src/paper.rs](https://github.com/rmems/metabolic-ledger/blob/37f626f/src/paper.rs#L176-L195)).
+- `checked_weighted_cost_basis_ticks()` = `floor((total_cost * qty_scale) / inventory)` (Euclidean floor, ticks per asset unit), or 0 when flat. The product is computed in `i128`; if the floored result doesn't fit in `i64` it returns `out_of_range` instead of saturating to `i64::MIN` / `i64::MAX`. `snapshot`, `snapshot_json`, and the parity harness use the checked value, so an unrepresentable basis fails the snapshot rather than serializing a clamped number. Ledger state is unchanged by that failure ([src/paper.rs](https://github.com/rmems/metabolic-ledger/blob/17a3817/src/paper.rs#L179-L199), [#31](https://github.com/rmems/metabolic-ledger/pull/31)).
 - Mark-to-market is **not** stored. `unrealized_pnl(mark_price_ticks)` = `notional(mark, inventory) - total_cost`.
 
 **Worked example** (`fixtures/v1/partial_close.json`): start with 100000 cash. Buy 10 lots @ 1000 ticks, fee 5 → cash 89995, cost 10005. Sell 4 @ 1100, fee 4 → credit 4396, allocated trunc(10005·4/10) = 4002, realized **394**, cash **94391**, cost **6003**, basis floor(6003/6) = **1000**, unrealized at mark 1100 = 6600 − 6003 = **597**.
@@ -75,13 +77,13 @@ Sources: [src/paper.rs](https://github.com/rmems/metabolic-ledger/blob/37f626f/s
 | `MalformedInput { reason }` | `malformed_input` |
 | `OutOfRange { reason }` | `out_of_range` |
 | `DuplicateFillConflict { fill_id }` | `duplicate_fill_conflict` |
-| `UnsupportedSubset { reason }` | `unsupported_subset` |
+| `UnsupportedSubset { reason }` | `unsupported_subset` (reserved; not returned at `17a3817`) |
 
-`type_name()` is the stable machine name that fixtures (and later the Julia oracle) assert against ([src/error.rs](https://github.com/rmems/metabolic-ledger/blob/37f626f/src/error.rs#L38-L50)).
+`type_name()` is the stable machine name that fixtures (and later the Julia oracle) assert against ([src/error.rs](https://github.com/rmems/metabolic-ledger/blob/17a3817/src/error.rs#L46-L55)). `UnsupportedSubset` stays in the enum and in `type_name()` so a later schema can use it without renaming.
 
 ## Audit and snapshots
 
-Every applied fill, idempotent replay, and non-fill pushes an `AuditRecord` (`src/audit.rs`): `event_time_ns`, `kind` (`fill` / `reject` / `cancel` / `non_fill`), optional `fill_id` / `order_id` / `side` / `price_ticks` / `qty_lots` / `fee_subunits`, `realized_pnl_delta`, `cash_after`, `inventory_after`, `total_cost_after`, `reason`, and `idempotent_replay`. `snapshot(mark)` / `snapshot_json(mark)` return a `LedgerSnapshot` with the scales, all balances, basis, unrealized PnL, and the audit rows.
+Every applied fill, idempotent replay, and non-fill pushes an `AuditRecord` (`src/audit.rs`): `event_time_ns`, `kind` (`fill` / `reject` / `cancel` / `non_fill`), optional `fill_id` / `order_id` / `side` / `price_ticks` / `qty_lots` / `fee_subunits`, `realized_pnl_delta`, `cash_after`, `inventory_after`, `total_cost_after`, `reason`, and `idempotent_replay`. `snapshot(mark)` / `snapshot_json(mark)` return a `LedgerSnapshot` with the scales, all balances, basis, unrealized PnL, and the audit rows. Both fail with `out_of_range` when unrealized PnL or the cost basis doesn't fit in `i64`.
 
 This is separate from the legacy `GhostTradeLog` JSONL stream on [JSONL Audit Log](JSONL-Audit-Log), which uses `f32` and wall-clock timestamps.
 
@@ -97,4 +99,4 @@ This is separate from the legacy `GhostTradeLog` JSONL stream on [JSONL Audit Lo
 
 ---
 
-*Added 2026-10-15 by Wiki Keeper (Grok Bot) from code at `37f626f`.*
+*Added 2026-10-15 by Wiki Keeper (Grok Bot) from code at `37f626f`; updated 2026-10-20 for `17a3817` (#31).*

@@ -60,8 +60,14 @@ flowchart LR
 
 ## DendriteTrader.jl hand-off
 
-When DendriteTrader.jl (RM-1864) emits the same JSON, those files can go in `fixtures/v1/` (or the harness can point at them) without changing the test. The contract says not to change DendriteTrader.jl from this repo.
+Versioning rules from `docs/accounting-contract.md` ([#31](https://github.com/rmems/metabolic-ledger/pull/31)):
+
+- Shipped `fixtures/v1/*.json` files are **immutable**: don't edit, rename, or delete one to make a test pass, and don't relax its expected values or tolerances.
+- A new file can go in `fixtures/v1/` (for example a DendriteTrader.jl RM-1864 emission or a new hand-verified case) only if it uses `metabolic-ledger.parity.v1` / `schema_version: 1` exactly, uses only v1 fields and event kinds, and every existing v1 fixture still passes unchanged.
+- Any semantic change (units, sign rules, rounding, cost-basis or PnL formulas, error types, event kinds, audit row shape) needs a new schema id and directory, such as `metabolic-ledger.parity.v2` in `fixtures/v2/`. `load_fixture` rejects unknown schema ids and versions, so a v2 file can't be replayed under v1 rules.
+
+The contract says not to change DendriteTrader.jl from this repo.
 
 ---
 
-*Added 2026-10-15 by Wiki Keeper (Grok Bot) from code at `37f626f`.*
+*Added 2026-10-15 by Wiki Keeper (Grok Bot) from code at `37f626f`; updated 2026-10-20 for `17a3817` (#31).*

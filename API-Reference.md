@@ -179,7 +179,7 @@ pub fn record_non_fill(&mut self, event: NonFillEvent) -> Result<(), LedgerError
 pub fn unrealized_pnl(&self, mark_price_ticks: i64) -> Result<i64, LedgerError>
 pub fn snapshot(&self, mark_price_ticks: Option<i64>) -> Result<LedgerSnapshot, LedgerError>
 pub fn snapshot_json(&self, mark_price_ticks: Option<i64>) -> Result<String, LedgerError>
-pub fn weighted_cost_basis_ticks(&self) -> i64
+pub fn checked_weighted_cost_basis_ticks(&self) -> Result<i64, LedgerError>  // OutOfRange if the basis doesn't fit i64
 // getters: instrument(), scale(), cash_subunits(), inventory_lots(),
 //          total_cost_subunits(), realized_pnl_subunits(), fees_subunits(), audit()
 ```
@@ -207,7 +207,7 @@ pub enum ApplyOutcome { Applied, IdempotentReplay }
 
 ### `LedgerError` (`src/error.rs`)
 
-`UnsupportedShort`, `InstrumentMismatch`, `MalformedInput`, `OutOfRange`, `DuplicateFillConflict`, `UnsupportedSubset`. `type_name()` gives the stable snake_case name used by fixtures.
+`UnsupportedShort`, `InstrumentMismatch`, `MalformedInput`, `OutOfRange`, `DuplicateFillConflict`, `UnsupportedSubset`. `type_name()` gives the stable snake_case name used by fixtures. `UnsupportedSubset` is reserved: no code path returns it at `17a3817` ([#31](https://github.com/rmems/metabolic-ledger/pull/31)).
 
 ### `AtpPolicy` (`src/policy.rs`)
 
@@ -229,4 +229,4 @@ These are proposals only. `PaperLedger` does not apply them.
 
 *Last updated: October 15, 2026*
 *Updated by: Wiki Keeper (Grok Bot), refresh for PaperLedger / parity harness (#28) and the rmems transfer (#24); earlier refresh by KAI*
-*Package tip reference: `37f626f` (main, through PR #28)*
+*Package tip reference: `17a3817` (main, through PR #31: `weighted_cost_basis_ticks` renamed to `checked_weighted_cost_basis_ticks`, now fallible)*
