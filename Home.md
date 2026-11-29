@@ -1,10 +1,10 @@
-![Banner](images/banner.jpg)
-
 # metabolic-ledger
 
-[![DeepWiki](https://deepwiki.com/badge.svg)](https://app.devin.ai/org/your-organization-d33af45a/wiki/rmems/metabolic-ledger?branch=main)
+![An open paper ledger with two balanced columns, abstract transaction tiles, and a distinct pulse trace](assets/wiki-cover.png)
 
-![Wiki hero](assets/hero-16x9.jpg)
+*Wiki cover illustration by Codex (OpenAI).*
+
+[![DeepWiki](https://deepwiki.com/badge.svg)](https://app.devin.ai/org/your-organization-d33af45a/wiki/rmems/metabolic-ledger?branch=main)
 
 **Bio-inspired ghost trading engine with ATP cellular energy metaphors.**
 
