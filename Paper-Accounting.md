@@ -99,4 +99,8 @@ This is separate from the legacy `GhostTradeLog` JSONL stream on [JSONL Audit Lo
 
 ---
 
-*Added 2026-10-15 by Wiki Keeper (Grok Bot) from code at `37f626f`; updated 2026-10-20 for `17a3817` (#31).*
+## Fill identity, snapshots, and audit records
+
+Callers submit already-decided fills as `AcceptedFill` and preserve `fill_id`, `order_id`, and `decision_id`. `Ledger::apply_fill` commits an accepted fill and emits its economic accounting record. Restoring a snapshot retains duplicate-fill protection. The experimental ATP and ghost-wallet path is separate from economic accounting. Legacy ghost logs are deprecated as audit evidence, and caller-provided event time makes ghost-fill log output reproducible.
+
+[docs/integration-surface.md](https://github.com/rmems/metabolic-ledger/blob/8e8923d2d4533029c881171f92d90f332f3ae1f3/docs/integration-surface.md) | [docs/accounting-contract.md](https://github.com/rmems/metabolic-ledger/blob/8e8923d2d4533029c881171f92d90f332f3ae1f3/docs/accounting-contract.md) | [src/ledger.rs](https://github.com/rmems/metabolic-ledger/blob/8e8923d2d4533029c881171f92d90f332f3ae1f3/src/ledger.rs) | [src/ghost_fill.rs](https://github.com/rmems/metabolic-ledger/blob/8e8923d2d4533029c881171f92d90f332f3ae1f3/src/ghost_fill.rs)

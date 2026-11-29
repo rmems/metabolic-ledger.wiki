@@ -6,8 +6,6 @@
 
 ![Wiki hero](assets/hero-16x9.jpg)
 
-*Generated with Grok Build: Grok 4.5 · xAI Imagine (`/imagine`)*
-
 **Bio-inspired ghost trading engine with ATP cellular energy metaphors.**
 
 **Version:** 0.1.0 (git dependency only; no tags, releases, or crates.io publish) | **Edition:** 2024 | **MSRV:** none declared (CI uses stable) | **License:** MIT OR Apache-2.0 | **Repo:** [rmems/metabolic-ledger](https://github.com/rmems/metabolic-ledger) (moved from Limen-Neural, #24)
@@ -89,5 +87,12 @@ Dual-licensed under MIT or Apache-2.0 at your option.
 ---
 
 *Last updated: October 15, 2026*
-*Updated by: Wiki Keeper (Grok Bot), refresh for PaperLedger / parity harness (#28) and the rmems transfer (#24); earlier refresh by KAI*
 *Package tip reference: `37f626f` (main, through PR #28)*
+
+## Latest documentation refresh
+
+- [Fill identity, snapshots, and audit records](Paper-Accounting#fill-identity-snapshots-and-audit-records)
+- [Devin DeepWiki](https://app.devin.ai/org/your-organization-d33af45a/wiki/rmems/metabolic-ledger?branch=main)
+- [Repository revision reviewed](https://github.com/rmems/metabolic-ledger/tree/8e8923d2d4533029c881171f92d90f332f3ae1f3)
+
+*Wiki updates by Codex (OpenAI).*
